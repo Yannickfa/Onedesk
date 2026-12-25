@@ -28,7 +28,7 @@ npx @tauri-apps/cli@2 build
 
 Die App liegt danach in `src-tauri/target/release/bundle/`.
 
-Neue Version veröffentlichen: Versionsnummer in `src-tauri/tauri.conf.json` erhöhen und einen passenden Tag (z. B. `v0.2.0`) pushen. GitHub baut die `.dmg` und stellt sie als Release bereit.
+Neue Version veröffentlichen: Versionsnummer in `src-tauri/tauri.conf.json` erhöhen und nach `main` übernehmen. GitHub baut die `.dmg` und stellt sie als Release bereit.
 
 ## E-Mail einrichten
 
