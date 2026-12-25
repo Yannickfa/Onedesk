@@ -1,0 +1,42 @@
+name: Start-Test
+
+# Startet die veröffentlichte App auf echten Macs und prüft, ob sie offen bleibt.
+on:
+  push:
+    branches: ["claude/**"]
+    paths: [".github/workflows/start-test.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  start:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-15-intel, macos-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 10
+    steps:
+      - name: App installieren und starten
+        run: |
+          sw_vers; uname -m
+          curl -sfLo Onedesk.dmg https://github.com/Yannickfa/Onedesk/releases/latest/download/Onedesk.dmg
+          hdiutil attach -nobrowse -mountpoint /tmp/od Onedesk.dmg
+          cp -R /tmp/od/Onedesk.app /Applications/
+          codesign --verify --deep --strict --verbose=2 /Applications/Onedesk.app || true
+          spctl -a -vv /Applications/Onedesk.app || true
+          lipo -archs /Applications/Onedesk.app/Contents/MacOS/onedesk
+          RUST_BACKTRACE=1 /Applications/Onedesk.app/Contents/MacOS/onedesk > app.log 2>&1 &
+          PID=$!
+          sleep 15
+          echo "--- Ausgabe"; cat app.log
+          echo "--- Daten"; ls -la "$HOME/Library/Application Support/app.onedesk.desktop" || true
+          if kill -0 $PID 2>/dev/null; then echo "LAEUFT"; else
+            echo "ABGESTUERZT"; sleep 5
+            for f in "$HOME"/Library/Logs/DiagnosticReports/onedesk*; do head -c 6000 "$f"; done
+            exit 1
+          fi
+          kill $PID; sleep 2
+          echo "--- Start per open"; open /Applications/Onedesk.app; sleep 10; pgrep -lf Onedesk.app/Contents/MacOS && echo "OPEN LAEUFT"
