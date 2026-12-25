@@ -1,0 +1,6 @@
+{
+  "identifier": "default",
+  "description": "Nur die eigene Oberfläche, nicht die KI-Webansichten",
+  "webviews": ["main"],
+  "permissions": ["core:default"]
+}

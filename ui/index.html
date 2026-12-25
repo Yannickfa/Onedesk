@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Onedesk</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body data-view="home">
+<header>
+  <button class="brand" data-go="home" title="Startseite">
+    <svg viewBox="0 0 24 24"><rect x="3" y="3" width="8" height="8" rx="2.2"/><rect x="13" y="3" width="8" height="8" rx="2.2" opacity=".65"/><rect x="3" y="13" width="8" height="8" rx="2.2" opacity=".65"/><circle cx="17" cy="17" r="4"/></svg>
+    <b>Onedesk</b><span id="view-name"></span>
+  </button>
+  <button id="switch-btn" class="icon" title="Apps" aria-label="Apps">
+    <svg viewBox="0 0 24 24"><path d="M5 3.5a1.8 1.8 0 1 1 0 3.6 1.8 1.8 0 0 1 0-3.6zm7 0a1.8 1.8 0 1 1 0 3.6 1.8 1.8 0 0 1 0-3.6zm7 0a1.8 1.8 0 1 1 0 3.6 1.8 1.8 0 0 1 0-3.6zM5 10.2a1.8 1.8 0 1 1 0 3.6 1.8 1.8 0 0 1 0-3.6zm7 0a1.8 1.8 0 1 1 0 3.6 1.8 1.8 0 0 1 0-3.6zm7 0a1.8 1.8 0 1 1 0 3.6 1.8 1.8 0 0 1 0-3.6zM5 16.9a1.8 1.8 0 1 1 0 3.6 1.8 1.8 0 0 1 0-3.6zm7 0a1.8 1.8 0 1 1 0 3.6 1.8 1.8 0 0 1 0-3.6zm7 0a1.8 1.8 0 1 1 0 3.6 1.8 1.8 0 0 1 0-3.6z"/></svg>
+  </button>
+  <nav id="switcher" hidden>
+    <button data-go="home"><i class="app-icon home">⌂</i>Start</button>
+    <button data-go="mail"><i class="app-icon mail">✉</i>Mail</button>
+    <button data-go="calendar"><i class="app-icon calendar">▦</i>Kalender</button>
+    <button data-go="notes"><i class="app-icon notes">✎</i>Notizen</button>
+    <button data-go="ai"><i class="app-icon ai">✦</i>KI</button>
+  </nav>
+</header>
+
+<main>
+  <section id="home" class="view">
+    <div class="greeting"><h1 id="greeting"></h1><p id="today"></p></div>
+    <div class="tiles">
+      <article class="tile" data-go="mail" tabindex="0"><h2><i class="app-icon mail">✉</i>Mail</h2><ul id="tile-mail"></ul></article>
+      <article class="tile" data-go="calendar" tabindex="0"><h2><i class="app-icon calendar">▦</i>Kalender</h2><ul id="tile-calendar"></ul></article>
+      <article class="tile" data-go="notes" tabindex="0"><h2><i class="app-icon notes">✎</i>Notizen</h2><ul id="tile-notes"></ul></article>
+      <article class="tile" data-go="ai" tabindex="0"><h2><i class="app-icon ai">✦</i>KI-Assistent</h2><div id="tile-ai" class="chips"></div></article>
+    </div>
+  </section>
+
+  <section id="mail" class="view split" hidden>
+    <aside>
+      <div class="toolbar">
+        <button id="mail-compose" class="primary">Neue Mail</button>
+        <span class="grow"></span>
+        <button id="mail-refresh" title="Aktualisieren">↻</button>
+        <button id="mail-settings" title="Konto">⚙</button>
+      </div>
+      <ul id="mail-list" class="list"></ul>
+    </aside>
+    <div id="mail-detail" class="detail"></div>
+  </section>
+
+  <section id="calendar" class="view" hidden>
+    <div class="toolbar">
+      <h2 id="cal-title"></h2><span class="grow"></span>
+      <button id="cal-prev" aria-label="Voriger Monat">‹</button>
+      <button id="cal-today">Heute</button>
+      <button id="cal-next" aria-label="Nächster Monat">›</button>
+      <button id="cal-new" class="primary">Neuer Termin</button>
+    </div>
+    <div class="weekdays"><span>Mo</span><span>Di</span><span>Mi</span><span>Do</span><span>Fr</span><span>Sa</span><span>So</span></div>
+    <div id="cal-grid"></div>
+  </section>
+
+  <section id="notes" class="view split" hidden>
+    <aside>
+      <div class="toolbar">
+        <input id="note-search" type="search" placeholder="Suchen">
+        <button id="note-new" class="primary">Neu</button>
+      </div>
+      <ul id="note-list" class="list"></ul>
+    </aside>
+    <div class="detail">
+      <div id="note-empty" class="empty">Keine Notiz ausgewählt</div>
+      <div id="note-editor" hidden>
+        <div class="toolbar"><small id="note-date"></small><span class="grow"></span><button id="note-delete" class="danger">Löschen</button></div>
+        <input id="note-title" placeholder="Titel">
+        <textarea id="note-body" placeholder="Schreib etwas …"></textarea>
+      </div>
+    </div>
+  </section>
+
+  <section id="ai" class="view" hidden>
+    <div class="toolbar"><div id="ai-tabs" class="segmented"></div><span class="grow"></span><button id="ai-reload">Neu laden</button></div>
+    <div class="empty">Wähle oben deine KI und melde dich mit deinem Konto an.</div>
+  </section>
+</main>
+
+<dialog id="dialog"><form id="dialog-form" method="dialog"></form></dialog>
+<div id="toast" role="alert" hidden></div>
+<script src="app.js"></script>
+</body>
+</html>

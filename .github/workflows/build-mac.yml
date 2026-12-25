@@ -1,0 +1,55 @@
+name: Mac-App bauen
+
+on:
+  push:
+    branches: [main, "claude/**"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: macos-15-intel # baut trotzdem für Apple Silicon und Intel
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Rust-Ziele für Apple Silicon und Intel
+        run: rustup target add aarch64-apple-darwin x86_64-apple-darwin
+      - name: Tests
+        run: cargo test --locked --manifest-path src-tauri/Cargo.toml
+      - name: App bauen
+        run: npx --yes @tauri-apps/cli@2 build --target universal-apple-darwin
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Onedesk-Mac
+          path: src-tauri/target/universal-apple-darwin/release/bundle/dmg/*.dmg
+          if-no-files-found: error
+
+  # Auf main: neue Version (aus tauri.conf.json) mit .dmg als Release veröffentlichen.
+  release:
+    if: github.ref == 'refs/heads/main'
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: Onedesk-Mac
+          path: dmg
+      - name: Release anlegen
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TAG="v$(jq -r .version src-tauri/tauri.conf.json)"
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            echo "$TAG ist schon veröffentlicht."
+            exit 0
+          fi
+          mv dmg/*.dmg Onedesk.dmg
+          gh release create "$TAG" Onedesk.dmg --target "$GITHUB_SHA" --title "Onedesk $TAG" \
+            --notes "Mac-App für Apple Silicon und Intel, ab macOS 11. Nicht von Apple notarisiert, Hinweise zur Installation stehen in der README."
