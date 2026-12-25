@@ -80,6 +80,8 @@ document.addEventListener("keydown", (e) => {
 
 const dialog = $("#dialog");
 const form = $("#dialog-form");
+let dialogLocked = false; // während eines Updates nicht schließbar
+dialog.addEventListener("cancel", (e) => { if (dialogLocked) e.preventDefault(); });
 
 function field(label, name, props = {}) {
   const tag = props.tag || "input";
@@ -90,13 +92,14 @@ function field(label, name, props = {}) {
 }
 
 /** Zeigt ein Formular. Bleibt bei Fehlern offen, damit nichts verloren geht. */
-function openDialog(title, content, { ok = "Sichern", submit, remove, removeLabel = "Löschen" }) {
+function openDialog(title, content, { ok = "Sichern", submit, remove, removeLabel = "Löschen", lock = false }) {
   const error = el("p", { className: "error" });
   const cancel = el("button", { type: "button", textContent: "Abbrechen", onclick: () => dialog.close() });
   const save = el("button", { className: "primary", textContent: ok });
   const actions = el("div", { className: "actions" });
   const run = async (action) => {
     save.disabled = true;
+    cancel.disabled = dialogLocked = lock;
     error.textContent = "";
     try {
       await action();
@@ -105,6 +108,7 @@ function openDialog(title, content, { ok = "Sichern", submit, remove, removeLabe
       error.textContent = String(e);
     } finally {
       save.disabled = false;
+      cancel.disabled = dialogLocked = false;
     }
   };
   if (remove) actions.append(el("button", { type: "button", className: "danger", textContent: removeLabel, onclick: () => run(remove) }));
@@ -419,5 +423,55 @@ $("#mail-compose").onclick = async () => {
   if (await invoke("mail_account")) compose();
   else mailSetup().catch(toast);
 };
+
+// ---------- Updates ----------
+
+let update = null;
+
+async function checkUpdate() {
+  update = await invoke("update_check");
+  $("#update-btn").hidden = !update;
+  if (update) $("#update-btn").textContent = `Update auf ${update.version}`;
+  return update;
+}
+
+async function showUpdate() {
+  // Der Dialog läge sonst unter der KI-Ansicht.
+  if (view === "ai") {
+    await invoke("ai_hide");
+    dialog.addEventListener("close", () => { if (view === "ai") showAi(currentAi); }, { once: true });
+  }
+  openDialog(`Onedesk ${update.version} ist verfügbar`, [
+    el("p", { className: "message-text", textContent: update.notes }),
+    el("p", { className: "hint", textContent: "Onedesk lädt die neue Version, installiert sie und startet neu. Deine Daten bleiben erhalten." }),
+  ], {
+    ok: "Installieren und neu starten",
+    lock: true,
+    submit: async () => {
+      await flushNote();
+      await invoke("update_install");
+    },
+  });
+}
+
+$("#update-btn").onclick = () => showUpdate().catch(toast);
+$("#update-check").onclick = async (e) => {
+  const button = e.currentTarget;
+  button.disabled = true;
+  try {
+    if (await checkUpdate()) await showUpdate();
+    else toast("Onedesk ist aktuell.");
+  } catch (error) {
+    toast(error);
+  } finally {
+    button.disabled = false;
+  }
+};
+window.__TAURI__.app.getVersion().then((v) => ($("#version").textContent = `Onedesk ${v}`)).catch(toast);
+
+// Automatische Suche: ohne Internet still bleiben.
+const autoCheck = () => checkUpdate().catch(() => {});
+autoCheck();
+setInterval(autoCheck, 6 * 60 * 60 * 1000);
 
 go("home").catch(toast);

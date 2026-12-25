@@ -12,6 +12,8 @@
     <svg viewBox="0 0 24 24"><rect x="3" y="3" width="8" height="8" rx="2.2"/><rect x="13" y="3" width="8" height="8" rx="2.2" opacity=".65"/><rect x="3" y="13" width="8" height="8" rx="2.2" opacity=".65"/><circle cx="17" cy="17" r="4"/></svg>
     <b>Onedesk</b><span id="view-name"></span>
   </button>
+  <span class="grow"></span>
+  <button id="update-btn" class="primary" hidden></button>
   <button id="switch-btn" class="icon" title="Apps" aria-label="Apps">
     <svg viewBox="0 0 24 24"><path d="M5 3.5a1.8 1.8 0 1 1 0 3.6 1.8 1.8 0 0 1 0-3.6zm7 0a1.8 1.8 0 1 1 0 3.6 1.8 1.8 0 0 1 0-3.6zm7 0a1.8 1.8 0 1 1 0 3.6 1.8 1.8 0 0 1 0-3.6zM5 10.2a1.8 1.8 0 1 1 0 3.6 1.8 1.8 0 0 1 0-3.6zm7 0a1.8 1.8 0 1 1 0 3.6 1.8 1.8 0 0 1 0-3.6zm7 0a1.8 1.8 0 1 1 0 3.6 1.8 1.8 0 0 1 0-3.6zM5 16.9a1.8 1.8 0 1 1 0 3.6 1.8 1.8 0 0 1 0-3.6zm7 0a1.8 1.8 0 1 1 0 3.6 1.8 1.8 0 0 1 0-3.6zm7 0a1.8 1.8 0 1 1 0 3.6 1.8 1.8 0 0 1 0-3.6z"/></svg>
   </button>
@@ -33,6 +35,7 @@
       <article class="tile" data-go="notes" tabindex="0"><h2><i class="app-icon notes">✎</i>Notizen</h2><ul id="tile-notes"></ul></article>
       <article class="tile" data-go="ai" tabindex="0"><h2><i class="app-icon ai">✦</i>KI-Assistent</h2><div id="tile-ai" class="chips"></div></article>
     </div>
+    <footer><span id="version"></span> · <button id="update-check">Nach Updates suchen</button></footer>
   </section>
 
   <section id="mail" class="view split" hidden>

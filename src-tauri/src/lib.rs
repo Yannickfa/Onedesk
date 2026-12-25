@@ -1,11 +1,13 @@
 mod ai;
 mod db;
 mod mail;
+mod update;
 
 use tauri::Manager;
 
 pub fn run() {
     tauri::Builder::default()
+        .plugin(tauri_plugin_updater::Builder::new().build())
         .setup(|app| {
             let dir = app.path().app_data_dir()?;
             std::fs::create_dir_all(&dir)?;
@@ -34,6 +36,8 @@ pub fn run() {
             ai::ai_show,
             ai::ai_hide,
             ai::ai_reload,
+            update::update_check,
+            update::update_install,
         ])
         .run(tauri::generate_context!())
         .expect("Onedesk konnte nicht gestartet werden");

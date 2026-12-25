@@ -18,6 +18,12 @@ Für Apple Silicon und Intel, ab macOS 11. Alle Versionen findest du unter [Rele
 xattr -dr com.apple.quarantine /Applications/Onedesk.app
 ```
 
+## Updates
+
+Onedesk sucht beim Start und danach alle 6 Stunden auf GitHub nach einer neuen Version. Gibt es eine, erscheint oben ein Knopf. Installiert wird erst, wenn du klickst. Onedesk muss dafür im Ordner **Programme** liegen.
+
+Version 0.1.0 kann das noch nicht und muss einmal von Hand ersetzt werden. Nach einem Update kann macOS erneut nach dem Zugriff auf den Schlüsselbund fragen.
+
 ## Selbst bauen
 
 Benötigt [Rust](https://rustup.rs), [Node.js](https://nodejs.org) und die Xcode Command Line Tools.
@@ -29,6 +35,18 @@ npx @tauri-apps/cli@2 build
 Die App liegt danach in `src-tauri/target/release/bundle/`.
 
 Neue Version veröffentlichen: Versionsnummer in `src-tauri/tauri.conf.json` erhöhen und nach `main` übernehmen. GitHub baut die `.dmg` und stellt sie als Release bereit.
+
+### Signaturschlüssel für Updates
+
+Einmalig nötig, damit installierte Apps neue Versionen annehmen:
+
+```bash
+npx @tauri-apps/cli@2 signer generate -w ~/.tauri/onedesk.key
+```
+
+- `TAURI_SIGNING_PRIVATE_KEY` und `TAURI_SIGNING_PRIVATE_KEY_PASSWORD` als Secrets unter **Settings → Secrets and variables → Actions** anlegen.
+- Den Inhalt von `onedesk.key.pub` in `src-tauri/tauri.conf.json` bei `pubkey` eintragen.
+- Den privaten Schlüssel sichern und nie veröffentlichen. Ohne ihn nehmen installierte Apps keine Updates mehr an.
 
 ## E-Mail einrichten
 
