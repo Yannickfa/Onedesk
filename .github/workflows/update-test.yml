@@ -16,7 +16,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [macos-latest, windows-latest]
+        os: [macos-latest, xcode-27, windows-latest] # xcode-27 = macOS 27
     runs-on: ${{ matrix.os }}
     timeout-minutes: 40
     defaults:

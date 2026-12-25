@@ -1,0 +1,42 @@
+name: Start-Test
+
+# Startet die veröffentlichte App auf macOS 27, mit und ohne Download-Sperre, und prüft, ob ein Fenster erscheint.
+on:
+  push:
+    branches: ["claude/**"]
+    paths: [".github/workflows/start-test.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  start:
+    runs-on: xcode-27
+    timeout-minutes: 10
+    steps:
+      - name: Ohne und mit Download-Sperre starten
+        run: |
+          sw_vers; uname -m; spctl --status || true
+          curl -sfL https://github.com/Yannickfa/Onedesk/releases/latest/download/Onedesk.app.tar.gz | tar xz
+          FEHLER=0
+          for FALL in ohne mit; do
+            echo "=== $FALL Sperre"
+            rm -rf /Applications/Onedesk.app; cp -R Onedesk.app /Applications/
+            [ $FALL = mit ] && xattr -w com.apple.quarantine "0083;$(printf %x "$(date +%s)");Safari;" /Applications/Onedesk.app
+            open /Applications/Onedesk.app & sleep 15
+            ps -axo pid,stat,comm | grep "[O]nedesk.app" || echo "kein Prozess"
+            FENSTER=$(osascript -e 'tell application "System Events" to count windows of process "onedesk"' 2>&1 || true)
+            echo "Fenster: $FENSTER"
+            screencapture -x "$FALL.png" || true
+            sample onedesk 2 2>&1 | head -70 || true
+            if [ $FALL = ohne ] && [ "$FENSTER" != 1 ]; then FEHLER=1; fi
+            pkill -9 -x onedesk || true; sleep 2
+          done
+          log show --last 2m --style compact --predicate 'eventMessage CONTAINS[c] "onedesk"' 2>/dev/null | grep -iE "syspolicy|amfi|launchservices|error|fail|denied" | tail -50 || true
+          exit $FEHLER
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: Bilder-macOS-27
+          path: "*.png"
