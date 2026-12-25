@@ -34,10 +34,14 @@ function build() {
   const tauri = (args, env = {}) => execFileSync(process.execPath, [cli, ...args], { stdio: "inherit", env: { ...process.env, ...env } });
   const key = path.join(DIR, "key");
   tauri(["signer", "generate", "--ci", "-f", "-p", "test", "-w", key]);
+  // Windows: Debug-Anschluss nur in den Testversionen öffnen, darüber wird die App bedient.
+  const windows = JSON.parse(fs.readFileSync("src-tauri/tauri.conf.json", "utf8")).app.windows;
+  windows[0].additionalBrowserArgs = "--remote-debugging-port=9222";
   for (const version of [OLD, NEW]) {
     const config = path.join(DIR, `${version}.json`);
     fs.writeFileSync(config, JSON.stringify({
       version,
+      app: { windows },
       plugins: { updater: { pubkey: fs.readFileSync(`${key}.pub`, "utf8").trim(), endpoints: [`${URL}/latest.json`], dangerousInsecureTransportProtocol: true } },
       bundle: { createUpdaterArtifacts: true, targets: [WIN ? "nsis" : "app"] },
     }));
@@ -57,7 +61,7 @@ function build() {
 
 let app;
 function start() {
-  app = spawn(EXE, [], { stdio: "inherit", env: { ...process.env, WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS: "--remote-debugging-port=9222" } });
+  app = spawn(EXE, [], { stdio: "inherit" });
 }
 
 async function pids() {
