@@ -1,14 +1,18 @@
 # Onedesk
 
-Mac-App für E-Mail, Kalender, Notizen und deine KI, im Stil von iCloud.com. Geschrieben in Rust mit [Tauri](https://tauri.app).
+App für Mac und Windows: E-Mail, Kalender, Notizen und deine KI, im Stil von iCloud.com. Geschrieben in Rust mit [Tauri](https://tauri.app).
 
 ## Herunterladen
 
 ### [⬇️ Onedesk für Mac herunterladen (.dmg)](https://github.com/Yannickfa/Onedesk/releases/latest/download/Onedesk.dmg)
 
-Für Apple Silicon und Intel, ab macOS 11. Alle Versionen findest du unter [Releases](https://github.com/Yannickfa/Onedesk/releases).
+### [⬇️ Onedesk für Windows herunterladen (.exe)](https://github.com/Yannickfa/Onedesk/releases/latest/download/Onedesk-Setup.exe)
+
+Mac: Apple Silicon und Intel, ab macOS 11. Windows: 64 Bit, ab Windows 10. Alle Versionen findest du unter [Releases](https://github.com/Yannickfa/Onedesk/releases).
 
 ## Installieren
+
+### Mac
 
 1. `Onedesk.dmg` über den Link oben herunterladen.
 2. Die Datei öffnen und Onedesk in **Programme** ziehen.
@@ -18,15 +22,25 @@ Für Apple Silicon und Intel, ab macOS 11. Alle Versionen findest du unter [Rele
 xattr -dr com.apple.quarantine /Applications/Onedesk.app
 ```
 
+### Windows
+
+1. `Onedesk-Setup.exe` herunterladen und öffnen. Administratorrechte sind nicht nötig.
+2. Die App hat kein kostenpflichtiges Zertifikat. Falls Windows warnt: **Weitere Informationen → Trotzdem ausführen**.
+
 ## Updates
 
-Onedesk sucht beim Start und danach alle 6 Stunden auf GitHub nach einer neuen Version. Gibt es eine, erscheint oben ein Knopf. Installiert wird erst, wenn du klickst. Onedesk muss dafür im Ordner **Programme** liegen.
+Onedesk sucht bei jedem Start auf GitHub nach einer neuen Version. Gibt es eine, erscheint ein Pop-up:
 
-Version 0.1.0 kann das noch nicht und muss einmal von Hand ersetzt werden. Nach einem Update kann macOS erneut nach dem Zugriff auf den Schlüsselbund fragen.
+- **Installieren** lädt die neue Version, installiert sie und startet Onedesk neu.
+- **Überspringen** schließt das Pop-up. Beim nächsten Start wird wieder gefragt.
+
+Von Hand suchen kannst du unten auf der Startseite. Auf dem Mac muss Onedesk für Updates im Ordner **Programme** liegen.
+
+Version 0.1.0 kann das noch nicht und muss einmal von Hand ersetzt werden. Version 0.2.0 zeigt statt des Pop-ups noch einen Knopf oben rechts. Nach einem Update kann macOS erneut nach dem Zugriff auf den Schlüsselbund fragen.
 
 ## Selbst bauen
 
-Benötigt [Rust](https://rustup.rs), [Node.js](https://nodejs.org) und die Xcode Command Line Tools.
+Benötigt [Rust](https://rustup.rs), [Node.js](https://nodejs.org) und auf dem Mac die Xcode Command Line Tools, unter Windows die Visual Studio Build Tools (C++).
 
 ```bash
 npx @tauri-apps/cli@2 build
@@ -34,7 +48,7 @@ npx @tauri-apps/cli@2 build
 
 Die App liegt danach in `src-tauri/target/release/bundle/`.
 
-Neue Version veröffentlichen: Versionsnummer in `src-tauri/tauri.conf.json` erhöhen und nach `main` übernehmen. GitHub baut die `.dmg` und stellt sie als Release bereit.
+Neue Version veröffentlichen: Versionsnummer in `src-tauri/tauri.conf.json` erhöhen und nach `main` übernehmen. GitHub baut beide Installer und stellt sie als Release bereit.
 
 ### Signaturschlüssel für Updates
 
@@ -67,8 +81,8 @@ ChatGPT, Claude, Gemini, Microsoft Copilot und Perplexity. Du meldest dich auf d
 
 ## Was lokal bleibt
 
-- Notizen und Termine liegen nur auf deinem Mac: `~/Library/Application Support/app.onedesk.desktop/`
-- Das E-Mail-Passwort liegt im macOS-Schlüsselbund. Die Mail-Verbindung ist immer verschlüsselt.
+- Notizen und Termine liegen nur auf deinem Computer: `~/Library/Application Support/app.onedesk.desktop/` (Mac) oder `%APPDATA%\app.onedesk.desktop\` (Windows)
+- Das E-Mail-Passwort liegt im macOS-Schlüsselbund oder in der Windows-Anmeldeinformationsverwaltung. Die Mail-Verbindung ist immer verschlüsselt.
 - Die KI-Modelle laufen **nicht** lokal. Was du dort eingibst, geht an den jeweiligen Anbieter.
 
 ## Grenzen

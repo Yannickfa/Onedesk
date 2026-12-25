@@ -16,7 +16,7 @@
 * { box-sizing: border-box; margin: 0; }
 [hidden] { display: none !important; }
 html, body { height: 100%; }
-body { font: 14px/1.45 -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", sans-serif;
+body { font: 14px/1.45 -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", "Helvetica Neue", sans-serif;
   color: var(--text); background: var(--bg); display: flex; flex-direction: column; overflow: hidden; }
 body[data-view="home"] { background: var(--wall); }
 button, input, textarea, select { font: inherit; color: inherit; }
@@ -36,7 +36,6 @@ header { height: 52px; flex: none; display: flex; align-items: center; justify-c
 .brand svg, .icon svg { width: 20px; height: 20px; fill: currentColor; }
 #view-name { color: var(--muted); }
 .icon { padding: 7px; display: flex; }
-#update-btn { margin-right: 10px; border-radius: 99px; }
 #switcher { position: absolute; right: 12px; top: 48px; display: grid; grid-template-columns: repeat(3, 84px); gap: 4px; padding: 12px;
   background: var(--panel); border: 1px solid var(--line); border-radius: 18px; box-shadow: 0 14px 44px #0003; }
 #switcher button { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 10px 0; font-size: 12px; }
