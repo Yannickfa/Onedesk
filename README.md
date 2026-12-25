@@ -2,18 +2,21 @@
 
 Mac-App für E-Mail, Kalender, Notizen und deine KI, im Stil von iCloud.com. Geschrieben in Rust mit [Tauri](https://tauri.app).
 
+## Herunterladen
+
+### [⬇️ Onedesk für Mac herunterladen (.dmg)](https://github.com/Yannickfa/Onedesk/releases/latest/download/Onedesk.dmg)
+
+Für Apple Silicon und Intel, ab macOS 11. Alle Versionen findest du unter [Releases](https://github.com/Yannickfa/Onedesk/releases).
+
 ## Installieren
 
-1. Auf GitHub unter **Actions → Mac-App bauen** den neuesten grünen Lauf öffnen.
-2. Unten bei **Artifacts** `Onedesk-Mac` herunterladen und entpacken.
-3. Die `.dmg` öffnen und Onedesk in **Programme** ziehen.
-4. Die App ist nicht von Apple notarisiert. Falls macOS sie blockiert, einmal im Terminal ausführen:
+1. `Onedesk.dmg` über den Link oben herunterladen.
+2. Die Datei öffnen und Onedesk in **Programme** ziehen.
+3. Die App ist nicht von Apple notarisiert. Falls macOS sie blockiert, einmal im Terminal ausführen:
 
 ```bash
 xattr -dr com.apple.quarantine /Applications/Onedesk.app
 ```
-
-Läuft auf Apple Silicon und Intel, ab macOS 11.
 
 ## Selbst bauen
 
@@ -24,6 +27,8 @@ npx @tauri-apps/cli@2 build
 ```
 
 Die App liegt danach in `src-tauri/target/release/bundle/`.
+
+Neue Version veröffentlichen: Versionsnummer in `src-tauri/tauri.conf.json` erhöhen und einen passenden Tag (z. B. `v0.2.0`) pushen. GitHub baut die `.dmg` und stellt sie als Release bereit.
 
 ## E-Mail einrichten
 
