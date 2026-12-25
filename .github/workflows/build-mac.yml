@@ -1,0 +1,29 @@
+name: Mac-App bauen
+
+on:
+  push:
+    branches: [main, "claude/**"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Rust-Ziele für Apple Silicon und Intel
+        run: rustup target add aarch64-apple-darwin x86_64-apple-darwin
+      - name: Tests
+        run: cargo test --locked --manifest-path src-tauri/Cargo.toml
+      - name: App bauen
+        run: npx --yes @tauri-apps/cli@2 build --target universal-apple-darwin
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Onedesk-Mac
+          path: src-tauri/target/universal-apple-darwin/release/bundle/dmg/*.dmg
+          if-no-files-found: error
