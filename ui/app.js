@@ -92,13 +92,14 @@ function field(label, name, props = {}) {
 }
 
 /** Zeigt ein Formular. Bleibt bei Fehlern offen, damit nichts verloren geht. */
-function openDialog(title, content, { ok = "Sichern", submit, remove, removeLabel = "Löschen", lock = false }) {
+function openDialog(title, content, { ok = "Sichern", busy = ok, cancelLabel = "Abbrechen", submit, remove, removeLabel = "Löschen", lock = false }) {
   const error = el("p", { className: "error" });
-  const cancel = el("button", { type: "button", textContent: "Abbrechen", onclick: () => dialog.close() });
+  const cancel = el("button", { type: "button", textContent: cancelLabel, onclick: () => dialog.close() });
   const save = el("button", { className: "primary", textContent: ok });
   const actions = el("div", { className: "actions" });
   const run = async (action) => {
     save.disabled = true;
+    save.textContent = busy;
     cancel.disabled = dialogLocked = lock;
     error.textContent = "";
     try {
@@ -108,6 +109,7 @@ function openDialog(title, content, { ok = "Sichern", submit, remove, removeLabe
       error.textContent = String(e);
     } finally {
       save.disabled = false;
+      save.textContent = ok;
       cancel.disabled = dialogLocked = false;
     }
   };
@@ -389,7 +391,7 @@ async function mailSetup() {
     fill(PRESETS.iCloud);
   }
   openDialog("E-Mail-Konto", [
-    el("p", { className: "hint", textContent: "Bei iCloud, Gmail und Yahoo brauchst du ein App-Passwort, nicht dein normales Passwort. Es wird im Schlüsselbund gespeichert." }),
+    el("p", { className: "hint", textContent: "Bei iCloud, Gmail und Yahoo brauchst du ein App-Passwort, nicht dein normales Passwort. Es wird sicher im Passwortspeicher deines Systems abgelegt." }),
     el("label", {}, "Anbieter", provider),
     field("E-Mail-Adresse", "email", { type: "email", required: true, value: account?.email || "" }),
     field("Benutzername (falls abweichend)", "username", { value: account?.username || "" }),
@@ -426,16 +428,9 @@ $("#mail-compose").onclick = async () => {
 
 // ---------- Updates ----------
 
-let update = null;
-
-async function checkUpdate() {
-  update = await invoke("update_check");
-  $("#update-btn").hidden = !update;
-  if (update) $("#update-btn").textContent = `Update auf ${update.version}`;
-  return update;
-}
-
-async function showUpdate() {
+async function showUpdate(update) {
+  // Einen offenen Dialog nie ersetzen, sonst gingen Eingaben verloren.
+  while (dialog.open) await new Promise((done) => dialog.addEventListener("close", done, { once: true }));
   // Der Dialog läge sonst unter der KI-Ansicht.
   if (view === "ai") {
     await invoke("ai_hide");
@@ -445,7 +440,9 @@ async function showUpdate() {
     el("p", { className: "message-text", textContent: update.notes }),
     el("p", { className: "hint", textContent: "Onedesk lädt die neue Version, installiert sie und startet neu. Deine Daten bleiben erhalten." }),
   ], {
-    ok: "Installieren und neu starten",
+    ok: "Installieren",
+    busy: "Wird installiert …",
+    cancelLabel: "Überspringen",
     lock: true,
     submit: async () => {
       await flushNote();
@@ -454,12 +451,12 @@ async function showUpdate() {
   });
 }
 
-$("#update-btn").onclick = () => showUpdate().catch(toast);
 $("#update-check").onclick = async (e) => {
   const button = e.currentTarget;
   button.disabled = true;
   try {
-    if (await checkUpdate()) await showUpdate();
+    const update = await invoke("update_check");
+    if (update) await showUpdate(update);
     else toast("Onedesk ist aktuell.");
   } catch (error) {
     toast(error);
@@ -469,9 +466,7 @@ $("#update-check").onclick = async (e) => {
 };
 window.__TAURI__.app.getVersion().then((v) => ($("#version").textContent = `Onedesk ${v}`)).catch(toast);
 
-// Automatische Suche: ohne Internet still bleiben.
-const autoCheck = () => checkUpdate().catch(() => {});
-autoCheck();
-setInterval(autoCheck, 6 * 60 * 60 * 1000);
+// Bei jedem Start suchen; Überspringen gilt nur bis zum nächsten Start. Ohne Internet still bleiben.
+invoke("update_check").then((update) => update && showUpdate(update)).catch(() => {});
 
 go("home").catch(toast);

@@ -1,5 +1,5 @@
 //! E-Mail über IMAP (Lesen) und SMTP (Senden), immer verschlüsselt.
-//! Das Passwort liegt nur im Schlüsselbund, nie in der Datenbank.
+//! Das Passwort liegt nur im Passwortspeicher des Systems, nie in der Datenbank.
 
 use lettre::message::{header::ContentType, Mailbox};
 use lettre::transport::smtp::authentication::Credentials;
@@ -44,7 +44,7 @@ pub struct Mail {
 }
 
 fn entry(email: &str) -> Result<keyring::Entry, String> {
-    keyring::Entry::new(SERVICE, email).map_err(|e| format!("Schlüsselbund: {e}"))
+    keyring::Entry::new(SERVICE, email).map_err(|e| format!("Passwortspeicher: {e}"))
 }
 
 fn account(db: &Db) -> Result<Option<Account>, String> {
@@ -55,7 +55,7 @@ fn credentials(db: &Db) -> Result<(Account, String), String> {
     let a = account(db)?.ok_or("Noch kein E-Mail-Konto eingerichtet.")?;
     let password = entry(&a.email)?
         .get_password()
-        .map_err(|e| format!("Passwort nicht im Schlüsselbund: {e}"))?;
+        .map_err(|e| format!("Passwort nicht im Passwortspeicher: {e}"))?;
     Ok((a, password))
 }
 
@@ -161,7 +161,7 @@ pub async fn mail_account_save(app: AppHandle, account: Account, password: Strin
         let _ = session.logout();
         entry(&account.email)?
             .set_password(&password)
-            .map_err(|e| format!("Schlüsselbund: {e}"))?;
+            .map_err(|e| format!("Passwortspeicher: {e}"))?;
         let db = app.state::<Db>();
         db.set_setting(ACCOUNT_KEY, &serde_json::to_string(&account).map_err(|e| e.to_string())?)?;
         db.remove_setting(CACHE_KEY)

@@ -1,0 +1,43 @@
+name: Update-Test
+
+# Installiert eine alte Version und aktualisiert sie über das Pop-up, auf echtem Mac und Windows.
+# Läuft komplett lokal mit einem Wegwerf-Schlüssel.
+on:
+  push:
+    branches: ["claude/**"]
+    paths: ["ui/**", "src-tauri/**", ".github/**"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  update:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 40
+    defaults:
+      run:
+        shell: bash
+    env:
+      CARGO_PROFILE_RELEASE_LTO: "off"
+      CARGO_PROFILE_RELEASE_CODEGEN_UNITS: "16"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Alte und neue Version bauen
+        run: |
+          npm install --no-save --prefix .github playwright-core@1 @tauri-apps/cli@2
+          node .github/update_test.mjs build
+      - name: Aktualisieren
+        run: node .github/update_test.mjs run
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: Bilder-${{ matrix.os }}
+          path: update-test/*.png

@@ -13,7 +13,9 @@ const PREFIX: &str = "ai-";
 /// Höhe der eigenen Leisten über der KI-Ansicht (siehe styles.css).
 static TOP: AtomicU32 = AtomicU32::new(104);
 
-/// Als Safari ausgeben (es ist dieselbe Engine), sonst lehnen manche Anmeldungen ab.
+/// Auf dem Mac als Safari ausgeben (es ist dieselbe Engine), sonst lehnen manche Anmeldungen ab.
+/// Unter Windows meldet sich WebView2 schon selbst als Edge.
+#[cfg(target_os = "macos")]
 const USER_AGENT: &str = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) \
 AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Safari/605.1.15";
 
@@ -74,7 +76,6 @@ pub async fn ai_show(app: AppHandle, provider: String, top: u32) -> Result<(), S
         let url: Url = url.parse().map_err(|_| "Ungültige Adresse.")?;
         let (position, size) = bounds(&window).map_err(|e| e.to_string())?;
         let builder = WebviewBuilder::new(label, WebviewUrl::External(url))
-            .user_agent(USER_AGENT)
             // Anmeldefenster (z. B. "Mit Google anmelden") zulassen, nur über HTTPS.
             .on_new_window(|url, _| {
                 if url.scheme() == "https" || url.as_str() == "about:blank" {
@@ -83,6 +84,8 @@ pub async fn ai_show(app: AppHandle, provider: String, top: u32) -> Result<(), S
                     NewWindowResponse::Deny
                 }
             });
+        #[cfg(target_os = "macos")]
+        let builder = builder.user_agent(USER_AGENT);
         window.add_child(builder, position, size).map_err(|e| e.to_string())?;
     }
     resize(&window);
