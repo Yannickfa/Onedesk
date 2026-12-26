@@ -14,13 +14,13 @@ Mac: Apple Silicon und Intel, ab macOS 11. Windows: 64 Bit, ab Windows 10. Alle 
 
 ### Mac
 
-1. `Onedesk.dmg` über den Link oben herunterladen.
-2. Die Datei öffnen und Onedesk in **Programme** ziehen.
-3. Die App ist nicht von Apple notarisiert. Falls macOS sie blockiert, einmal im Terminal ausführen:
+1. `Onedesk.dmg` herunterladen, öffnen und Onedesk in **Programme** ziehen.
+2. Onedesk aus **Programme** öffnen und die Meldung von macOS schließen. Nicht **In den Papierkorb legen** wählen.
+3. In **Systemeinstellungen → Datenschutz & Sicherheit** nach unten scrollen, bei Onedesk auf **Dennoch öffnen** klicken und mit dem Administrator-Passwort bestätigen.
 
-```bash
-xattr -dr com.apple.quarantine /Applications/Onedesk.app
-```
+Das ist nur beim ersten Installieren nötig, weil die App nicht von Apple notarisiert ist. Neue Versionen kommen danach über das Pop-up.
+
+**Hüpft nur das Symbol (macOS 27)?** Rechtsklick auf das Symbol → **Sofort beenden**, dann Schritt 3. Hilft das nicht: Onedesk löschen, den Mac neu starten und neu installieren.
 
 ### Windows
 

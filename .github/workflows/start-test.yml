@@ -1,6 +1,7 @@
 name: Start-Test
 
-# Startet die veröffentlichte App auf macOS 27, mit und ohne Download-Sperre, und prüft, ob ein Fenster erscheint.
+# Startet die veröffentlichte App auf macOS 27, ohne Download-Sperre, nach der Freigabe
+# über „Dennoch öffnen“ (Kennzeichnung 01c3) und mit Sperre. In den ersten beiden Fällen muss ein Fenster erscheinen.
 on:
   push:
     branches: ["claude/**"]
@@ -15,25 +16,28 @@ jobs:
     runs-on: xcode-27
     timeout-minutes: 10
     steps:
-      - name: Ohne und mit Download-Sperre starten
+      - name: Ohne Sperre, freigegeben und gesperrt starten
         run: |
           sw_vers; uname -m; spctl --status || true
-          curl -sfL https://github.com/Yannickfa/Onedesk/releases/latest/download/Onedesk.app.tar.gz | tar xz
+          curl -sfLO https://github.com/Yannickfa/Onedesk/releases/latest/download/Onedesk.dmg
+          hdiutil attach -quiet -nobrowse -mountpoint /tmp/od Onedesk.dmg
           FEHLER=0
-          for FALL in ohne mit; do
-            echo "=== $FALL Sperre"
-            rm -rf /Applications/Onedesk.app; cp -R Onedesk.app /Applications/
-            [ $FALL = mit ] && xattr -w com.apple.quarantine "0083;$(printf %x "$(date +%s)");Safari;" /Applications/Onedesk.app
+          for FALL in ohne freigegeben gesperrt; do
+            echo "=== $FALL"
+            rm -rf /Applications/Onedesk.app; cp -R /tmp/od/Onedesk.app /Applications/
+            case $FALL in freigegeben) KENNUNG=01c3 ;; gesperrt) KENNUNG=0183 ;; *) KENNUNG="" ;; esac
+            if [ -n "$KENNUNG" ]; then
+              xattr -w com.apple.quarantine "$KENNUNG;$(printf %x "$(date +%s)");Safari;$(uuidgen)" /Applications/Onedesk.app
+            fi
             open /Applications/Onedesk.app & sleep 15
             ps -axo pid,stat,comm | grep "[O]nedesk.app" || echo "kein Prozess"
             FENSTER=$(osascript -e 'tell application "System Events" to count windows of process "onedesk"' 2>&1 || true)
             echo "Fenster: $FENSTER"
             screencapture -x "$FALL.png" || true
-            sample onedesk 2 2>&1 | head -70 || true
-            if [ $FALL = ohne ] && [ "$FENSTER" != 1 ]; then FEHLER=1; fi
+            sample onedesk 2 2>&1 | head -30 || true
+            if [ $FALL != gesperrt ] && [ "$FENSTER" != 1 ]; then FEHLER=1; fi
             pkill -9 -x onedesk || true; sleep 2
           done
-          log show --last 2m --style compact --predicate 'eventMessage CONTAINS[c] "onedesk"' 2>/dev/null | grep -iE "syspolicy|amfi|launchservices|error|fail|denied" | tail -50 || true
           exit $FEHLER
       - uses: actions/upload-artifact@v4
         if: always()
